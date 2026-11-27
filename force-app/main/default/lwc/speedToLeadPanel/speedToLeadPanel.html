@@ -1,0 +1,18 @@
+<template>
+    <lightning-card title="Speed to Lead" icon-name="standard:lead">
+        <template lwc:if={badge}>
+            <span slot="actions" class={badge.cls}>{badge.text}</span>
+        </template>
+        <div class="slds-p-horizontal_medium">
+            <lightning-record-view-form record-id={recordId} object-api-name="Lead">
+                <div class="slds-grid slds-wrap">
+                    <template for:each={fields} for:item="f">
+                        <div key={f} class="slds-col slds-size_1-of-2">
+                            <lightning-output-field field-name={f}></lightning-output-field>
+                        </div>
+                    </template>
+                </div>
+            </lightning-record-view-form>
+        </div>
+    </lightning-card>
+</template>
