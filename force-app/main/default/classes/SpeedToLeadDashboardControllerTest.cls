@@ -2,6 +2,7 @@
 private class SpeedToLeadDashboardControllerTest {
     @IsTest
     static void buildsStatsByAgentAndChannel() {
+        SpeedToLeadTestFactory.grantAppPermissions();
         SpeedToLeadTestFactory.useSettings(10, false, true);
         List<Agent__c> agents = new List<Agent__c>{
             SpeedToLeadTestFactory.agent('Fast Agent', 'Buyers'),
@@ -33,8 +34,11 @@ private class SpeedToLeadDashboardControllerTest {
         leads.add(noChannel);
         insert leads;
 
+        SpeedToLeadDashboardController.Dashboard d;
         Test.startTest();
-        SpeedToLeadDashboardController.Dashboard d = SpeedToLeadDashboardController.getDashboard(7);
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            d = SpeedToLeadDashboardController.getDashboard(7);
+        }
         Test.stopTest();
 
         Assert.areEqual(7, d.days);
@@ -63,7 +67,11 @@ private class SpeedToLeadDashboardControllerTest {
 
     @IsTest
     static void defaultsWindowWhenBlank() {
-        SpeedToLeadDashboardController.Dashboard d = SpeedToLeadDashboardController.getDashboard(null);
+        SpeedToLeadTestFactory.grantAppPermissions();
+        SpeedToLeadDashboardController.Dashboard d;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            d = SpeedToLeadDashboardController.getDashboard(null);
+        }
         Assert.areEqual(30, d.days);
         Assert.areEqual(0, d.summary.leads);
         Assert.isNull(d.summary.medianMinutes);

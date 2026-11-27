@@ -108,16 +108,17 @@ public with sharing class SpeedToLeadDashboardController {
         d.escalationMinutes = SpeedToLeadSettings.escalationMinutes();
         d.summary = new Stat('All leads');
 
+        Integer maxRows = MAX_ROWS;
         Map<String, Stat> agents = new Map<String, Stat>();
         Map<String, Stat> channels = new Map<String, Stat>();
-        for (Lead l : [
-            SELECT Id, Lead_Channel__c, Minutes_To_Respond__c, Escalated__c, Assigned_Agent__r.Name
-            FROM Lead
-            WHERE Inbound_At__c >= :since
-            WITH USER_MODE
-            ORDER BY Inbound_At__c DESC
-            LIMIT :MAX_ROWS
-        ]) {
+        Map<String, Object> binds = new Map<String, Object>{ 'sinceTime' => since, 'maxRows' => maxRows };
+        List<Lead> recent = Database.queryWithBinds(
+            'SELECT Id, Lead_Channel__c, Minutes_To_Respond__c, Escalated__c, Assigned_Agent__r.Name FROM Lead ' +
+            'WHERE Inbound_At__c >= :sinceTime ORDER BY Inbound_At__c DESC LIMIT :maxRows',
+            binds,
+            AccessLevel.USER_MODE
+        );
+        for (Lead l : recent) {
             d.summary.add(l, fastMinutes);
             String agent = l.Assigned_Agent__r == null ? UNASSIGNED : l.Assigned_Agent__r.Name;
             String channel = String.isBlank(l.Lead_Channel__c) ? UNKNOWN_CHANNEL : l.Lead_Channel__c;
@@ -135,14 +136,13 @@ public with sharing class SpeedToLeadDashboardController {
         d.byChannel = finishAll(channels.values());
 
         Datetime now = Datetime.now();
-        for (Lead l : [
-            SELECT Id, Name, Lead_Channel__c, Inbound_At__c, Escalated__c, Assigned_Agent__r.Name
-            FROM Lead
-            WHERE First_Response_At__c = NULL AND IsConverted = FALSE AND Inbound_At__c >= :since
-            WITH USER_MODE
-            ORDER BY Inbound_At__c ASC
-            LIMIT 10
-        ]) {
+        List<Lead> waitingLeads = Database.queryWithBinds(
+            'SELECT Id, Name, Lead_Channel__c, Inbound_At__c, Escalated__c, Assigned_Agent__r.Name FROM Lead ' +
+            'WHERE First_Response_At__c = NULL AND IsConverted = FALSE AND Inbound_At__c >= :sinceTime ORDER BY Inbound_At__c ASC LIMIT 10',
+            binds,
+            AccessLevel.USER_MODE
+        );
+        for (Lead l : waitingLeads) {
             WaitingLead w = new WaitingLead();
             w.id = l.Id;
             w.name = l.Name;

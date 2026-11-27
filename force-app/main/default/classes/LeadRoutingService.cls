@@ -29,12 +29,22 @@ public with sharing class LeadRoutingService {
             SELECT Id, Name, Team__c, User__c, User__r.IsActive, Last_Assignment_Seq__c, Leads_Assigned__c
             FROM Agent__c
             WHERE Active__c = TRUE
-            ORDER BY Last_Assignment_Seq__c ASC NULLS FIRST, Name ASC
             LIMIT 1000
             FOR UPDATE
         ];
         if (agents.isEmpty()) {
             return;
+        }
+        // FOR UPDATE does not allow ORDER BY, so sort the line in memory:
+        // lowest sequence (blank first), then name.
+        List<AgentSort> line = new List<AgentSort>();
+        for (Agent__c a : agents) {
+            line.add(new AgentSort(a));
+        }
+        line.sort();
+        agents = new List<Agent__c>();
+        for (AgentSort s : line) {
+            agents.add(s.agent);
         }
 
         Decimal seq = 0;
@@ -141,6 +151,26 @@ public with sharing class LeadRoutingService {
                 return (rule.DeveloperName == null ? '' : rule.DeveloperName).compareTo(o.DeveloperName == null ? '' : o.DeveloperName);
             }
             return mine < theirs ? -1 : 1;
+        }
+    }
+
+    private class AgentSort implements Comparable {
+        Agent__c agent;
+        public AgentSort(Agent__c agent) {
+            this.agent = agent;
+        }
+        public Integer compareTo(Object other) {
+            Agent__c o = ((AgentSort) other).agent;
+            if (agent.Last_Assignment_Seq__c != o.Last_Assignment_Seq__c) {
+                if (agent.Last_Assignment_Seq__c == null) {
+                    return -1;
+                }
+                if (o.Last_Assignment_Seq__c == null) {
+                    return 1;
+                }
+                return agent.Last_Assignment_Seq__c < o.Last_Assignment_Seq__c ? -1 : 1;
+            }
+            return agent.Name.compareTo(o.Name);
         }
     }
 }

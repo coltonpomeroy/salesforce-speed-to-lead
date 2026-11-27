@@ -58,4 +58,15 @@ public class SpeedToLeadTestFactory {
             Unworked_Status__c = 'Open - Not Contacted'
         );
     }
+
+    /** Gives the running user the app permission set (field level security for USER_MODE queries). */
+    public static void grantAppPermissions() {
+        PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'Speed_To_Lead_Admin' LIMIT 1];
+        Integer existing = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSetId = :ps.Id];
+        if (existing == 0) {
+            System.runAs(new User(Id = UserInfo.getUserId())) {
+                insert new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = ps.Id);
+            }
+        }
+    }
 }
