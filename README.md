@@ -91,6 +91,8 @@ sf org login web --alias speed-to-lead --set-default
 sf org open --target-org speed-to-lead --path lightning/n/Speed_to_Lead_Dashboard
 ```
 
+Note: the included Lead layout replaces the org's default `Lead Layout`. If your org has customized it, remove `force-app/main/default/layouts` before deploying and add the fields by hand.
+
 Prefer the steps one by one?
 
 ```bash
