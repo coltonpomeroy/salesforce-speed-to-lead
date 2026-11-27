@@ -8,6 +8,10 @@ Built by Sooner Tech Solutions, https://soonertechsolutions.com
 
 > All agents, leads, and numbers in this repo, its scripts, and its screenshots are **fictional sample data** created for the demo.
 
+![Speed to Lead dashboard showing fictional sample data](docs/screenshots/dashboard.png)
+
+*The Speed to Lead dashboard in a Developer Edition org, loaded with the fictional sample data script.*
+
 ## What it does
 
 | Feature | How it works |
@@ -17,6 +21,7 @@ Built by Sooner Tech Solutions, https://soonertechsolutions.com
 | **Round robin** | Inside the team, the agent who has waited longest gets the next lead. The rotation is persisted on `Agent__c` and rows are locked with `FOR UPDATE`, so it stays fair across transactions and bulk loads (tested with 200 leads at once). |
 | **Speed to lead timer** | The first logged call, email or task on the lead, or the first status change out of "Open - Not Contacted", stamps `First Response At`. `Minutes To Respond` is a formula. |
 | **Escalation alerts** | A scheduled batch job checks every 5 minutes. Leads with no response after the threshold in `Speed_To_Lead_Setting__mdt` (default 10 minutes) get flagged, a high priority task, and a Salesforce bell notification to the assigned agent. |
+| **Lead page layout** | A "Speed to Lead" section on the Lead layout shows channel, intent, assigned agent, routing rule, inbound and first response times, minutes to respond, and escalation status. |
 | **Dashboard** | A Lightning Web Component on the **Speed to Lead** app page shows the median and average response time, percent answered fast, by agent and by source, plus the leads still waiting right now. |
 
 ## Architecture
@@ -54,6 +59,7 @@ force-app/main/default
                   SpeedToLeadSettings, plus tests and a test data factory
   customMetadata/ Default settings and four example routing rules
   flexipages/     Speed to Lead Dashboard app page
+  layouts/        Lead Layout with a Speed to Lead section
   lwc/            speedToLeadDashboard (with Jest tests)
   notificationtypes/  Speed to Lead Escalation bell alert
   objects/        Agent__c, Lead fields, two custom metadata types
