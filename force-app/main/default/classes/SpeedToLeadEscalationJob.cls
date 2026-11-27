@@ -9,6 +9,8 @@ public with sharing class SpeedToLeadEscalationJob implements Schedulable, Datab
     public static final String TASK_SUBJECT_PREFIX = 'Speed to Lead escalation';
     public static final Integer MAX_NOTIFICATIONS_PER_RUN = 100;
     public static final String JOB_NAME_PREFIX = 'Speed to Lead escalation ';
+    @TestVisible
+    private static String jobNamePrefix = JOB_NAME_PREFIX;
 
     public void execute(SchedulableContext ctx) {
         Database.executeBatch(new SpeedToLeadEscalationJob(), 200);
@@ -98,7 +100,7 @@ public with sharing class SpeedToLeadEscalationJob implements Schedulable, Datab
         List<Id> ids = new List<Id>();
         for (Integer minute = 0; minute < 60; minute += 5) {
             String suffix = String.valueOf(minute).leftPad(2, '0');
-            ids.add(System.schedule(JOB_NAME_PREFIX + ':' + suffix, '0 ' + minute + ' * * * ?', new SpeedToLeadEscalationJob()));
+            ids.add(System.schedule(jobNamePrefix + ':' + suffix, '0 ' + minute + ' * * * ?', new SpeedToLeadEscalationJob()));
         }
         return ids;
     }

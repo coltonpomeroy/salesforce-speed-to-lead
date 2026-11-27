@@ -101,6 +101,10 @@ sf apex run --file scripts/apex/schedule-escalation.apex --target-org speed-to-l
 * **Routing rules:** Setup, Custom Metadata Types, Lead Routing Rule. Blank criteria match anything, lower `Sort Order` wins, and the matching rule's `Team` is used. If that team has no active agents, the lead falls back to round robin across everyone.
 * **Agents:** add `Real Estate Agent` records in the app. Link `Salesforce User` to make routed leads owned by that user and send them the bell alert.
 
+### Redeploying after the job is scheduled
+
+Salesforce blocks deploying a class that has scheduled jobs pending. Either abort the `Speed to Lead escalation` jobs in Setup, Scheduled Jobs before you redeploy, or turn on Setup, Deployment Settings, "Allow deployments of components when corresponding Apex jobs are pending".
+
 ## Tests
 
 * Apex: 5 test classes cover routing rules, round robin fairness, bulk inserts of 200 leads, the empty team fallback, first response stamping from tasks and status changes, escalation (stale vs fresh vs answered), scheduling, and the dashboard math (median, average, percent fast).

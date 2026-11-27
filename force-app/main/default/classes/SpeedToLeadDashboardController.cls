@@ -46,11 +46,11 @@ public with sharing class SpeedToLeadDashboardController {
         public Decimal pctResponded;
         List<Decimal> samples = new List<Decimal>();
 
-        Stat(String label) {
+        public Stat(String label) {
             this.label = label;
         }
 
-        void add(Lead l, Integer fastMinutes) {
+        public void add(Lead l, Integer fastMinutes) {
             leads++;
             if (l.Escalated__c) {
                 escalated++;
@@ -64,7 +64,7 @@ public with sharing class SpeedToLeadDashboardController {
             }
         }
 
-        void finish() {
+        public void finish() {
             pctResponded = leads == 0 ? 0 : (100.0 * responded / leads).setScale(1);
             pctFast = responded == 0 ? 0 : (100.0 * fast / responded).setScale(1);
             if (samples.isEmpty()) {
@@ -172,7 +172,7 @@ public with sharing class SpeedToLeadDashboardController {
     /** Fastest median first; groups with no responses go last. */
     private class StatSort implements Comparable {
         Stat stat;
-        StatSort(Stat stat) {
+        public StatSort(Stat stat) {
             this.stat = stat;
         }
         public Integer compareTo(Object other) {

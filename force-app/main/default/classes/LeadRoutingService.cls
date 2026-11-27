@@ -130,7 +130,7 @@ public with sharing class LeadRoutingService {
 
     private class RuleSort implements Comparable {
         Lead_Routing_Rule__mdt rule;
-        RuleSort(Lead_Routing_Rule__mdt rule) {
+        public RuleSort(Lead_Routing_Rule__mdt rule) {
             this.rule = rule;
         }
         public Integer compareTo(Object other) {

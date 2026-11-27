@@ -52,12 +52,13 @@ private class SpeedToLeadEscalationJobTest {
 
     @IsTest
     static void schedulerRunsAndRegistersJobs() {
+        SpeedToLeadEscalationJob.jobNamePrefix = 'STL unit test ';
         Test.startTest();
         List<Id> ids = SpeedToLeadEscalationJob.scheduleEveryFiveMinutes();
         new SpeedToLeadEscalationJob().execute((SchedulableContext) null);
         Test.stopTest();
         Assert.areEqual(12, ids.size());
-        Assert.areEqual(12, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name LIKE 'Speed to Lead escalation%']);
+        Assert.areEqual(12, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name LIKE 'STL unit test%']);
     }
 
     @IsTest
