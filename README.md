@@ -12,6 +12,10 @@ Built by Sooner Tech Solutions, https://soonertechsolutions.com
 
 *The Speed to Lead dashboard in a Developer Edition org, loaded with the fictional sample data script.*
 
+![Speed to Lead panel on a fictional sample lead record](docs/screenshots/lead-record.png)
+
+*The Speed to Lead panel on Sample Lead 72 (fictional sample data), with a 3 minute first response. This screenshot is from a shared demo org, so the Lead Score card from the [AI Lead Scoring](https://github.com/coltonpomeroy/salesforce-agentforce-lead-scoring) demo also appears in the sidebar.*
+
 ## What it does
 
 | Feature | How it works |
@@ -127,7 +131,18 @@ npm run lint:apex    # Apex parse and format check
 
 ## Screenshots
 
-Screenshots from the demo org live in [`docs/screenshots`](docs/screenshots). They show fictional sample data only.
+All screenshots show fictional sample data from the demo org.
+
+- [Dashboard](docs/screenshots/dashboard.png): median and average response time, share answered fast, waiting leads, and breakdowns by agent and by source.
+- [Lead record](docs/screenshots/lead-record.png): the Speed to Lead panel on Sample Lead 72, with routing, timer, and a response badge.
+
+## More Sooner Tech Salesforce demos
+
+These three apps are standalone SFDX projects. They can run in the same Developer Edition org, and each has its own repo, tests, and clearly labeled fictional sample data.
+
+- **Brokerage Speed to Lead** (this repo): Routes inbound real estate leads to the right agent, times first response, and escalates the ones nobody has touched.
+- [Nonprofit Volunteer and Donor Hub](https://github.com/coltonpomeroy/salesforce-nonprofit-volunteer-donor): Shift capacity and waitlists, volunteer hour rollups, gifts and recurring gifts, and donor status. No NPSP required.
+- [AI Lead Scoring with Agentforce](https://github.com/coltonpomeroy/salesforce-agentforce-lead-scoring): Explainable rule based scores, AI explanations and first touch drafts, and Agentforce agent actions.
 
 ## Want this in your brokerage?
 
