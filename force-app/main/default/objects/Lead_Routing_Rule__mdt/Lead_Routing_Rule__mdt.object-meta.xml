@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Rule based routing. Rules are checked by Sort Order; blank criteria match anything. The first match picks the team, then agents in that team are used round robin.</description>
+    <label>Lead Routing Rule</label>
+    <pluralLabel>Lead Routing Rules</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

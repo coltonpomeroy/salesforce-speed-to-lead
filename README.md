@@ -1,0 +1,125 @@
+# Brokerage Speed to Lead for Salesforce
+
+Route every inbound real estate lead to the right agent the moment it arrives, time how long it takes a human to respond, and escalate the ones nobody has touched.
+
+Built by Sooner Tech Solutions, https://soonertechsolutions.com
+
+![CI](https://github.com/coltonpomeroy/salesforce-speed-to-lead/actions/workflows/ci.yml/badge.svg)
+
+> All agents, leads, and numbers in this repo, its scripts, and its screenshots are **fictional sample data** created for the demo.
+
+## What it does
+
+| Feature | How it works |
+| --- | --- |
+| **Lead capture fields** | Adds `Lead Channel` (Web Form, Phone Call, Portal, Referral, Open House), `Lead Intent` (Buy, Sell, Rent, Invest) and `Inbound At` to the standard Lead, so web forms, call tracking and Zillow style portals all land in one place. |
+| **Rule based routing** | `Lead_Routing_Rule__mdt` records pick a team by channel, intent and ZIP prefix. Example: buyers in 73116 go to the Luxury team, sellers go to Listings. Admins change rules in Setup with no code. |
+| **Round robin** | Inside the team, the agent who has waited longest gets the next lead. The rotation is persisted on `Agent__c` and rows are locked with `FOR UPDATE`, so it stays fair across transactions and bulk loads (tested with 200 leads at once). |
+| **Speed to lead timer** | The first logged call, email or task on the lead, or the first status change out of "Open - Not Contacted", stamps `First Response At`. `Minutes To Respond` is a formula. |
+| **Escalation alerts** | A scheduled batch job checks every 5 minutes. Leads with no response after the threshold in `Speed_To_Lead_Setting__mdt` (default 10 minutes) get flagged, a high priority task, and a Salesforce bell notification to the assigned agent. |
+| **Dashboard** | A Lightning Web Component on the **Speed to Lead** app page shows the median and average response time, percent answered fast, by agent and by source, plus the leads still waiting right now. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Sources
+        WF[Web form]
+        PC[Phone call]
+        PT[Listing portal]
+    end
+    WF & PC & PT --> L[(Lead)]
+    L -- before insert --> LT[LeadTrigger]
+    LT --> RS[LeadRoutingService]
+    RR[[Lead_Routing_Rule__mdt]] --> RS
+    RS -- pick team, then round robin --> AG[(Agent__c)]
+    RS -- Assigned Agent, Owner --> L
+    T[(Task: call or email)] -- after insert --> TT[TaskTrigger]
+    TT -- First Response At --> L
+    LT -- status change --> L
+    SCH((Every 5 min)) --> EJ[SpeedToLeadEscalationJob]
+    ST[[Speed_To_Lead_Setting__mdt]] --> EJ
+    EJ -- no response past threshold --> ESC[Escalated flag + high priority Task + bell alert]
+    L --> DC[SpeedToLeadDashboardController]
+    DC --> LWC[speedToLeadDashboard LWC on the Speed to Lead app page]
+```
+
+### What is in the box
+
+```
+force-app/main/default
+  applications/   Speed to Lead Lightning app
+  classes/        LeadRoutingService, LeadTriggerHandler, TaskTriggerHandler,
+                  SpeedToLeadEscalationJob, SpeedToLeadDashboardController,
+                  SpeedToLeadSettings, plus tests and a test data factory
+  customMetadata/ Default settings and four example routing rules
+  flexipages/     Speed to Lead Dashboard app page
+  lwc/            speedToLeadDashboard (with Jest tests)
+  notificationtypes/  Speed to Lead Escalation bell alert
+  objects/        Agent__c, Lead fields, two custom metadata types
+  permissionsets/ Speed_To_Lead_Admin
+  triggers/       LeadTrigger, TaskTrigger
+scripts/
+  deploy.sh                     deploy, test, assign permissions, load sample data
+  apex/load-sample-data.apex    fictional sample agents and leads
+  apex/remove-sample-data.apex
+  apex/schedule-escalation.apex
+```
+
+## Setup with the sf CLI
+
+Requirements: [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) and a Developer Edition, sandbox, or scratch org.
+
+```bash
+git clone https://github.com/coltonpomeroy/salesforce-speed-to-lead.git
+cd salesforce-speed-to-lead
+
+# 1. Log in (opens a browser)
+sf org login web --alias speed-to-lead --set-default
+#    For a My Domain or sandbox add: --instance-url https://yourdomain.my.salesforce.com
+
+# 2. Deploy, run tests, assign the permission set, load sample data, schedule escalations
+./scripts/deploy.sh speed-to-lead
+
+# 3. Open the dashboard
+sf org open --target-org speed-to-lead --path lightning/n/Speed_to_Lead_Dashboard
+```
+
+Prefer the steps one by one?
+
+```bash
+sf project deploy start --source-dir force-app --target-org speed-to-lead
+sf org assign permset --name Speed_To_Lead_Admin --target-org speed-to-lead
+sf apex run test --target-org speed-to-lead --code-coverage --result-format human --wait 30
+sf apex run --file scripts/apex/load-sample-data.apex --target-org speed-to-lead
+sf apex run --file scripts/apex/schedule-escalation.apex --target-org speed-to-lead
+```
+
+### Configure
+
+* **Escalation threshold and fast response target:** Setup, Custom Metadata Types, Speed to Lead Setting, `Default`. Change `Escalation Minutes` (default 10) or `Fast Response Minutes` (default 5). Routing and escalation each have an on or off switch.
+* **Routing rules:** Setup, Custom Metadata Types, Lead Routing Rule. Blank criteria match anything, lower `Sort Order` wins, and the matching rule's `Team` is used. If that team has no active agents, the lead falls back to round robin across everyone.
+* **Agents:** add `Real Estate Agent` records in the app. Link `Salesforce User` to make routed leads owned by that user and send them the bell alert.
+
+## Tests
+
+* Apex: 5 test classes cover routing rules, round robin fairness, bulk inserts of 200 leads, the empty team fallback, first response stamping from tasks and status changes, escalation (stale vs fresh vs answered), scheduling, and the dashboard math (median, average, percent fast).
+* LWC: Jest tests for the dashboard render, empty state, and error state.
+
+```bash
+npm install
+npm run test:unit    # LWC Jest tests
+npm run lint:apex    # Apex parse and format check
+```
+
+## Screenshots
+
+Screenshots from the demo org live in [`docs/screenshots`](docs/screenshots). They show fictional sample data only.
+
+## Want this in your brokerage?
+
+Sooner Tech Solutions builds lead response systems for real estate teams. Reach out at https://soonertechsolutions.com.
+
+## License
+
+[MIT](LICENSE). Built by Sooner Tech Solutions, https://soonertechsolutions.com

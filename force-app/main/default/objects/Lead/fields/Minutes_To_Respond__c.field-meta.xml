@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Minutes_To_Respond__c</fullName>
+    <label>Minutes To Respond</label>
+    <description>Minutes between Inbound At and First Response At.</description>
+    <formula>IF(OR(ISBLANK(First_Response_At__c), ISBLANK(Inbound_At__c)), NULL, ROUND((First_Response_At__c - Inbound_At__c) * 1440, 1))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <precision>10</precision>
+    <scale>1</scale>
+    <required>false</required>
+    <type>Number</type>
+</CustomField>

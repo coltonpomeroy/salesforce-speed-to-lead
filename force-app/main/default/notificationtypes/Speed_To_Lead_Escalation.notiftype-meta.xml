@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Speed to Lead Escalation</customNotifTypeName>
+    <description>Bell alert when a lead waits past the escalation window.</description>
+    <desktop>true</desktop>
+    <masterLabel>Speed to Lead Escalation</masterLabel>
+    <mobile>true</mobile>
+</CustomNotificationType>

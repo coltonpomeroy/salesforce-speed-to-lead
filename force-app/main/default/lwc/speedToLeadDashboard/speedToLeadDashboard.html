@@ -1,0 +1,99 @@
+<template>
+    <lightning-card title="Speed to Lead" icon-name="standard:lead">
+        <div slot="actions" class="actions">
+            <lightning-combobox
+                class="range"
+                label="Date range"
+                variant="label-hidden"
+                value={range}
+                options={rangeOptions}
+                onchange={handleRange}
+            ></lightning-combobox>
+            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
+        </div>
+
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={loading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={error}>
+                <div class="slds-text-color_error">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={data}>
+                <div class="kpis">
+                    <template for:each={kpis} for:item="kpi">
+                        <div key={kpi.key} class="kpi">
+                            <div class="kpi_value">{kpi.value}</div>
+                            <div class="kpi_label">{kpi.label}</div>
+                        </div>
+                    </template>
+                </div>
+
+                <template lwc:if={hasLeads}>
+                    <div class="grid">
+                        <section class="panel">
+                            <h2 class="panel_title">Median response by agent</h2>
+                            <template for:each={agentRows} for:item="row">
+                                <div key={row.key} class="row">
+                                    <div class="row_label" title={row.label}>{row.label}</div>
+                                    <div class="track"><div class={row.barClass} style={row.barStyle}></div></div>
+                                    <div class="row_value">{row.medianText}</div>
+                                    <div class="row_meta">{row.leads} leads, {row.pctFastText} fast, avg {row.avgText}</div>
+                                </div>
+                            </template>
+                        </section>
+                        <section class="panel">
+                            <h2 class="panel_title">Median response by source</h2>
+                            <template for:each={channelRows} for:item="row">
+                                <div key={row.key} class="row">
+                                    <div class="row_label" title={row.label}>{row.label}</div>
+                                    <div class="track"><div class={row.barClass} style={row.barStyle}></div></div>
+                                    <div class="row_value">{row.medianText}</div>
+                                    <div class="row_meta">{row.leads} leads, {row.pctFastText} fast, avg {row.avgText}</div>
+                                </div>
+                            </template>
+                        </section>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="slds-p-vertical_medium">No inbound leads in this window yet.</p>
+                </template>
+
+                <section class="panel slds-m-top_medium">
+                    <h2 class="panel_title">Waiting for a first response</h2>
+                    <template lwc:if={hasWaiting}>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Lead</th>
+                                    <th scope="col">Source</th>
+                                    <th scope="col">Agent</th>
+                                    <th scope="col">Waiting</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={waitingRows} for:item="w">
+                                    <tr key={w.id}>
+                                        <td><a href="#" data-id={w.id} onclick={handleOpenLead}>{w.name}</a></td>
+                                        <td>{w.channel}</td>
+                                        <td>{w.agent}</td>
+                                        <td>{w.waitText}</td>
+                                        <td><span class={w.badgeClass}>{w.badgeText}</span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                    <template lwc:else>
+                        <p class="slds-p-vertical_small">Every lead in this window has a response. Nice.</p>
+                    </template>
+                </section>
+            </template>
+        </div>
+        <div slot="footer" class="footer">
+            Built by <a href="https://soonertechsolutions.com" target="_blank" rel="noopener">Sooner Tech Solutions</a>
+        </div>
+    </lightning-card>
+</template>

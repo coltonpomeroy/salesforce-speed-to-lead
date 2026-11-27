@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Inbound_At__c</fullName>
+    <label>Inbound At</label>
+    <description>When the lead arrived. Stamped automatically on insert when blank.</description>
+    <required>false</required>
+    <type>DateTime</type>
+</CustomField>

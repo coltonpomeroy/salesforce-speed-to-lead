@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Thresholds and switches for routing and escalation. The Default record is used.</description>
+    <label>Speed to Lead Setting</label>
+    <pluralLabel>Speed to Lead Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

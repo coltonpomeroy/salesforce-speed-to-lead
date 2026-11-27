@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assigned_Agent__c</fullName>
+    <label>Assigned Agent</label>
+    <description>Agent chosen by the Speed to Lead router.</description>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Agent__c</referenceTo>
+    <relationshipLabel>Leads</relationshipLabel>
+    <relationshipName>Leads</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>
